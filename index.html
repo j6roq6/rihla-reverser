@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أداة عكس النصوص العربية — سيرفر رحلة</title>
+<meta name="claude:search" content="أداة ويب لسيرفر رحلة تحوّل النص العربي إلى حروف متصلة معكوسة بصرياً وتنسخه تلقائياً، لاستخدامه في ألعاب مثل Crusader Kings III وBannerlord. واجهة داكنة خضراء بسيطة بمربع إدخال ومربع نتيجة. تشبه أدوات arabic reshaper وRTL fixer.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#18221F;--card:#202D29;--line:#2F423C;--fg:#E2EFE3;--accent:#F8E5E3;--muted:#9fb3a8;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Cairo","Tajawal",Tahoma,sans-serif;line-height:1.8;min-height:100vh}
+main{max-width:820px;margin:0 auto;padding:28px 18px 48px}
+header{text-align:center}
+header img{max-width:140px;width:100%;height:auto;display:block;margin:0 auto 6px}
+h1{font-size:clamp(1.4rem,4.5vw,2rem);margin:6px 0 10px;font-weight:700}
+.intro{color:var(--muted);max-width:68ch;margin:0 auto 24px;font-size:.98rem}
+.intro b{color:var(--accent);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card+.card{margin-top:16px}
+label{display:block;font-weight:600;margin-bottom:8px}
+textarea{width:100%;min-height:150px;resize:vertical;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:1.05rem;line-height:1.7}
+textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#out{direction:ltr;unicode-bidi:bidi-override;text-align:left;font-size:1.1rem}
+.row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;background:var(--fg);color:var(--bg);border:0;border-radius:10px;padding:8px 20px;cursor:pointer}
+button.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+button:active{transform:scale(.97)}
+.hint{color:var(--muted);font-size:.85rem;margin:12px 0 0}
+#toast{position:fixed;inset-inline:0;bottom:calc(24px + env(safe-area-inset-bottom,0px));margin:0 auto;width:max-content;max-width:90vw;background:var(--fg);color:var(--bg);padding:9px 20px;border-radius:999px;font-weight:600;opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none}
+#toast.show{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<img src="data:image/webp;base64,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" alt="شعار رحلة" width="140" height="140">
+<h1>أداة عكس النصوص العربية — سيرفر رحلة</h1>
+<p class="intro">تُستخدم هذه الطريقة لتجهيز النصوص العربية وكتابتها بشكل سليم داخل الألعاب التي لا تدعم اللغة العربية أو الكتابة من اليمين إلى اليسار (RTL) بشكل افتراضي، مثل <b>Mount &amp; Blade II: Bannerlord</b> و <b>Crusader Kings III (CK3)</b>؛ حيث تقوم الأداة بوصل الحروف وعكس ترتيبها بصرياً ونسخها تلقائياً لتكون جاهزة للصق المباشر داخل اللعبة أو ملفات التعريب.</p>
+</header>
+
+<section class="card">
+<label for="inp">النص العربي</label>
+<textarea id="inp" placeholder="اكتب أو الصق النص هنا (سطر واحد أو عدة أسطر)" autofocus></textarea>
+</section>
+
+<section class="card">
+<label for="out">النتيجة (جاهزة للصق داخل اللعبة)</label>
+<textarea id="out" readonly dir="ltr" placeholder="ستظهر النتيجة هنا"></textarea>
+<div class="row">
+<button id="copy" type="button">نسخ يدوياً</button>
+<button id="clear" type="button" class="ghost">مسح</button>
+</div>
+<p class="hint">تبقى الوسوم والأكواد كما هي: [GetName] ‏$VAR$ ‏@icon! ‏#bold ... #! ‏§Y ... §!</p>
+</section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ---------- Arabic shaping (Presentation Forms-B) ----------
+// [isolated, final, initial, medial]
+const T={0x621:[0xFE80],0x622:[0xFE81,0xFE82],0x623:[0xFE83,0xFE84],0x624:[0xFE85,0xFE86],0x625:[0xFE87,0xFE88],
+0x626:[0xFE89,0xFE8A,0xFE8B,0xFE8C],0x627:[0xFE8D,0xFE8E],0x628:[0xFE8F,0xFE90,0xFE91,0xFE92],0x629:[0xFE93,0xFE94],
+0x62A:[0xFE95,0xFE96,0xFE97,0xFE98],0x62B:[0xFE99,0xFE9A,0xFE9B,0xFE9C],0x62C:[0xFE9D,0xFE9E,0xFE9F,0xFEA0],
+0x62D:[0xFEA1,0xFEA2,0xFEA3,0xFEA4],0x62E:[0xFEA5,0xFEA6,0xFEA7,0xFEA8],0x62F:[0xFEA9,0xFEAA],0x630:[0xFEAB,0xFEAC],
+0x631:[0xFEAD,0xFEAE],0x632:[0xFEAF,0xFEB0],0x633:[0xFEB1,0xFEB2,0xFEB3,0xFEB4],0x634:[0xFEB5,0xFEB6,0xFEB7,0xFEB8],
+0x635:[0xFEB9,0xFEBA,0xFEBB,0xFEBC],0x636:[0xFEBD,0xFEBE,0xFEBF,0xFEC0],0x637:[0xFEC1,0xFEC2,0xFEC3,0xFEC4],
+0x638:[0xFEC5,0xFEC6,0xFEC7,0xFEC8],0x639:[0xFEC9,0xFECA,0xFECB,0xFECC],0x63A:[0xFECD,0xFECE,0xFECF,0xFED0],
+0x641:[0xFED1,0xFED2,0xFED3,0xFED4],0x642:[0xFED5,0xFED6,0xFED7,0xFED8],0x643:[0xFED9,0xFEDA,0xFEDB,0xFEDC],
+0x644:[0xFEDD,0xFEDE,0xFEDF,0xFEE0],0x645:[0xFEE1,0xFEE2,0xFEE3,0xFEE4],0x646:[0xFEE5,0xFEE6,0xFEE7,0xFEE8],
+0x647:[0xFEE9,0xFEEA,0xFEEB,0xFEEC],0x648:[0xFEED,0xFEEE],0x649:[0xFEEF,0xFEF0],0x64A:[0xFEF1,0xFEF2,0xFEF3,0xFEF4],
+0x67E:[0xFB56,0xFB57,0xFB58,0xFB59],0x686:[0xFB7A,0xFB7B,0xFB7C,0xFB7D],0x698:[0xFB8A,0xFB8B],
+0x6A9:[0xFB8E,0xFB8F,0xFB90,0xFB91],0x6AF:[0xFB92,0xFB93,0xFB94,0xFB95],0x6CC:[0xFBFC,0xFBFD,0xFBFE,0xFBFF]};
+const LIG={0x622:[0xFEF5,0xFEF6],0x623:[0xFEF7,0xFEF8],0x625:[0xFEF9,0xFEFA],0x627:[0xFEFB,0xFEFC]};
+const isMark=c=>(c>=0x64B&&c<=0x65F)||c===0x670||(c>=0x6D6&&c<=0x6ED);
+const joinsNext=c=>(T[c]&&T[c].length===4)||c===0x640;
+const joinsPrev=c=>(T[c]&&T[c].length>=2)||c===0x640;
+
+function shape(str){
+  const cs=Array.from(str,ch=>ch.codePointAt(0)),out=[],n=cs.length;
+  for(let i=0;i<n;i++){
+    const c=cs[i];
+    if(!T[c]){out.push(c);continue;}
+    let j=i-1;while(j>=0&&isMark(cs[j]))j--;
+    const prev=j>=0&&joinsNext(cs[j]);
+    let k=i+1;while(k<n&&isMark(cs[k]))k++;
+    if(c===0x644&&k<n&&LIG[cs[k]]){
+      out.push(LIG[cs[k]][prev?1:0]);
+      for(let m=i+1;m<k;m++)out.push(cs[m]);
+      i=k;continue;
+    }
+    const next=k<n&&joinsPrev(cs[k]),f=T[c];
+    out.push(f[f.length===4?(prev&&next?3:prev?1:next?2:0):f.length===2?(prev?1:0):0]);
+  }
+  return String.fromCodePoint(...out);
+}
+
+// ---------- Simplified BiDi (RTL base) ----------
+const AR_RE=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/;
+const PRES_RE=/[\uFB50-\uFDFF\uFE70-\uFEFF]/;
+const MIRROR={"(":")",")":"(","[":"]","]":"[","{":"}","}":"{","<":">",">":"<","«":"»","»":"«"};
+function dirOf(ch){
+  const c=ch.codePointAt(0);
+  if((c>=0x660&&c<=0x669)||(c>=0x6F0&&c<=0x6F9))return"L";
+  if((c>=0x590&&c<=0x8FF)||(c>=0xFB1D&&c<=0xFDFF)||(c>=0xFE70&&c<=0xFEFF))return"R";
+  if(c>=0xE000&&c<=0xF8FF)return"L";
+  return/[\p{L}\p{N}]/u.test(ch)?"L":"N";
+}
+function bidi(str){
+  const a=Array.from(str).map(ch=>({ch,d:dirOf(ch)}));
+  for(let i=0;i<a.length;i++){
+    if(a[i].d!=="N")continue;
+    let j=i;while(j<a.length&&a[j].d==="N")j++;
+    const l=i>0?a[i-1].d:"R",r=j<a.length?a[j].d:"R",d=l===r?l:"R";
+    for(let k=i;k<j;k++)a[k].d=d;
+    i=j-1;
+  }
+  a.reverse();
+  for(let i=0;i<a.length;i++){
+    if(a[i].d!=="L")continue;
+    let j=i;while(j<a.length&&a[j].d==="L")j++;
+    const seg=a.slice(i,j).reverse();
+    for(let k=0;k<seg.length;k++)a[i+k]=seg[k];
+    i=j-1;
+  }
+  return a.map(x=>x.d==="R"&&MIRROR[x.ch]?MIRROR[x.ch]:x.ch).join("");
+}
+const visual=s=>bidi(shape(s));
+
+// ---------- Game tags protection ----------
+const TOKEN=/(?<nl>\\n)|(?<close>#!)|(?<sclose>§!)|(?<sopen>§[A-Za-z])|(?<open>#[A-Za-z_][A-Za-z0-9_;:.,|=\-]*)|(?<code>\\[rt"\\]|\[[^\[\]]*\]|\$[^\s$]+\$|@[A-Za-z0-9_]+!|£[^£\s]+£|<[^<>\n]{1,60}>|%[sd%])/g;
+
+function fixCode(tok){
+  if(tok[0]!=="["||!AR_RE.test(tok))return tok;
+  return tok.replace(/'([^']*)'/g,(m,x)=>AR_RE.test(x)?"'"+visual(x)+"'":m);
+}
+function parse(value){
+  const lines=[[]],names={},stacks={"#":[],"§":[]};
+  let nid=0,pos=0,m;
+  const cur=()=>lines[lines.length-1];
+  TOKEN.lastIndex=0;
+  while((m=TOKEN.exec(value))){
+    if(m.index>pos)cur().push({k:"t",s:value.slice(pos,m.index)});
+    pos=TOKEN.lastIndex;
+    const g=m.groups,tok=m[0];
+    if(g.nl!==undefined){
+      const sts=Object.values(stacks);
+      for(const st of sts)for(let i=st.length-1;i>=0;i--)cur().push({k:"x",id:st[i],syn:1});
+      lines.push(sts.flatMap(st=>st.map(id=>({k:"o",id,syn:1}))));
+    }else if(g.open!==undefined||g.sopen!==undefined){
+      nid++;names[nid]=tok;stacks[tok[0]].push(nid);cur().push({k:"o",id:nid});
+    }else if(g.close!==undefined||g.sclose!==undefined){
+      const st=stacks[tok[0]];
+      if(st.length){names["c"+st[st.length-1]]=tok;cur().push({k:"x",id:st.pop()});}
+      else cur().push({k:"c",s:tok});
+    }else cur().push({k:"c",s:fixCode(tok)});
+  }
+  if(pos<value.length)cur().push({k:"t",s:value.slice(pos)});
+  for(const st of Object.values(stacks))for(let i=st.length-1;i>=0;i--){
+    const sid=st[i];names["c"+sid]=names[sid][0]==="#"?"#!":"§!";
+    cur().push({k:"x",id:sid,syn:1});
+  }
+  return{lines,names};
+}
+function plainLine(items,names){
+  return items.map(it=>it.k==="t"||it.k==="c"?it.s:it.syn?"":(it.k==="o"?names[it.id]:names["c"+it.id])).join("");
+}
+function renderLine(items,names){
+  if(!items.some(it=>it.k==="t"&&AR_RE.test(it.s)))return plainLine(items,names);
+  const table=new Map();let buf="";
+  for(const it of items){
+    if(it.k==="t")buf+=it.s;
+    else{const ch=String.fromCharCode(0xE000+table.size);table.set(ch,it);buf+=ch;}
+  }
+  const vis=Array.from(visual(buf)),seen=new Set();let out="";
+  vis.forEach((ch,i)=>{
+    const it=table.get(ch);
+    if(!it)out+=ch;
+    else if(it.k==="c")out+=it.s;
+    else if(seen.has(it.id))out+=names["c"+it.id];
+    else{
+      seen.add(it.id);
+      const nx=vis[i+1]||"",nm=names[it.id];
+      out+=nm+(nm[0]==="#"&&nx&&!/\s/.test(nx)?" ":"");
+    }
+  });
+  return out;
+}
+function convertLine(v){
+  if(PRES_RE.test(v)||!AR_RE.test(v))return v;
+  const{lines,names}=parse(v);
+  return lines.map(l=>renderLine(l,names)).join("\\n");
+}
+const convert=t=>t.split(/\r?\n/).map(convertLine).join("\n");
+
+// ---------- UI ----------
+const inp=document.getElementById("inp"),out=document.getElementById("out"),toastEl=document.getElementById("toast");
+let timer,toastTimer;
+function toast(msg){
+  toastEl.textContent=msg;toastEl.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove("show"),2200);
+}
+async function copyOut(){
+  if(!out.value)return false;
+  try{await navigator.clipboard.writeText(out.value);return true;}catch(e){}
+  try{out.select();const ok=document.execCommand("copy");out.setSelectionRange(0,0);return ok;}catch(e){return false;}
+}
+function run(){
+  const src=inp.value;
+  if(!src.trim()){out.value="";return;}
+  if(PRES_RE.test(src)){out.value=src;toast("النص مُشكَّل ومعكوس مسبقاً");return;}
+  out.value=convert(src);
+  copyOut().then(ok=>toast(ok?"✓ تم العكس والنسخ تلقائياً":"تم العكس — اضغط «نسخ يدوياً»"));
+}
+inp.addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(run,250);});
+document.getElementById("copy").onclick=async()=>{
+  if(!out.value){toast("لا يوجد نص للنسخ");return;}
+  toast(await copyOut()?"✓ تم النسخ":"تعذّر النسخ");
+};
+document.getElementById("clear").onclick=()=>{inp.value="";out.value="";inp.focus();};
+</script>
+</body>
+</html>
